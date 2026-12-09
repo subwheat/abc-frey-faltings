@@ -1,9 +1,11 @@
 # Paper A — abc triples and Frey–Hellegouarch curves (32 < c ≤ 16 384)
 
+[![DOI](https://zenodo.org/badge/github/1489680113.svg)](https://doi.org/10.5281/zenodo.25005963)
+
 Manuscript, data and code for *Finite-Shell Geometry of abc Triples and Frey–Hellegouarch Elliptic Curves: Edge Decoupling, 2-Adic Jumps, and an Exact Decomposition of the Faltings–Szpiro Gap*.
 Author: Julien Tournier (Independent Researcher, France), ORCID [0009-0004-6298-7303](https://orcid.org/0009-0004-6298-7303).
 
-The compiled manuscript is `paper/main.pdf`. Repository: https://github.com/subwheat/abc-frey-faltings (archived on Zenodo; see `CITATION.cff`).
+The compiled manuscript is `paper/main.pdf`. Repository: https://github.com/subwheat/abc-frey-faltings (archived on Zenodo, concept DOI [10.5281/zenodo.25005963](https://doi.org/10.5281/zenodo.25005963), which always resolves to the latest version).
 
 ## Contents
 

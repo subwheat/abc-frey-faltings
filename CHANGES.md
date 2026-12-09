@@ -43,3 +43,6 @@ Mineurs : Lemme 2.1 vérifié sur les 39 925 triplets c ≤ 512 ; non-unicité d
 - Introduction : paragraphe « Related numerical work and motivation » (Nitaj 1993 et 1996, Reken mee met ABC / de Smit, Robert–Stewart–Tenenbaum 2014, de Weger 1998), références vérifiées.
 - Remerciements : logiciels utilisés (PARI/GP, mwrank, NumPy, SciPy, mpmath, Matplotlib, LMFDB).
 - Dépôt GitHub et archive Zenodo cités dans les Contributions et l'Annexe A ; CITATION.cff et .zenodo.json.
+
+## v1.0.1 (2026-12-09)
+- DOI Zenodo (concept) 10.5281/zenodo.25005963 cité dans les Contributions et l'Annexe A ; v1.0.0 = 10.5281/zenodo.25005964.
