@@ -1,0 +1,24 @@
+{
+  "pari_version": "(2, 19, 1)",
+  "n_hits_c_le_16384": 171,
+  "hits_c_le_32": [
+    [
+      1,
+      8,
+      9
+    ],
+    [
+      5,
+      27,
+      32
+    ]
+  ],
+  "n_hits_window": 169,
+  "window_equals_csv": true,
+  "n_rows": 169,
+  "n_conductor_agree": 169,
+  "n_disc_agree": 169,
+  "max_abs_diff_hF": 4.984235246752178e-11,
+  "lemma_triples_c_le_512": 39925,
+  "lemma_triples_ok": 39925
+}

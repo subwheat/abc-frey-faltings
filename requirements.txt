@@ -1,0 +1,5 @@
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+cypari2>=2.1   # scripts/verify_pari.py, ranks_pari.py, beyond_shell.py
+mpmath>=1.3    # scripts/beyond_shell.py

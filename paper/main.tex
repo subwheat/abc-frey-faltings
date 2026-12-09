@@ -1,0 +1,329 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Img}{\operatorname{Im}}
+\newcommand{\Dc}{\Delta_{c_0}}
+\newcommand{\Dtwo}{\Delta_{2\text{-ad}}}
+\newcommand{\Dedge}{\Delta_{\mathrm{edge}}}
+\newcommand{\Dmin}{\Delta_{\min}}
+\font\wncyr=wncyr10 at 11pt\newcommand{\Sha}{\text{\wncyr X}}
+% Repository and archive (set \zenodoDOI once the Zenodo record exists).
+\newcommand{\repourl}{https://github.com/subwheat/abc-frey-faltings}
+\newcommand*{\zenodoDOI}{}
+\newcommand{\archivenote}{\ifx\zenodoDOI\empty archived on Zenodo\else archived on Zenodo, \href{https://doi.org/\zenodoDOI}{\texttt{doi:\zenodoDOI}}\fi}
+\newcommand{\Kz}{K_{\!0}}
+\input{gen/numbers.tex}
+
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+
+\title{Finite-Shell Geometry of abc Triples and Frey--Hellegouarch Elliptic Curves: Edge Decoupling, 2-Adic Jumps, and an Exact Decomposition of the Faltings--Szpiro Gap ($32<c\le 16\,384$)}
+\author{Julien Tournier\\ \small Independent Researcher, France\\ \small \texttt{julien@ecomail.fr}\\ \small ORCID: \href{https://orcid.org/0009-0004-6298-7303}{0009-0004-6298-7303}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an abc triple $a+b=c$ with Frey--Hellegouarch curve $E$, three ratios compare the triple with the size of its radical: the abc quality $q=\ln c/\ln\rad(abc)$, the Szpiro ratio $\sigma=\ln|\Dmin|/\ln N$, and the height ratio $\rho=2h_F(E)/\ln N$, where $N$ is the conductor and $h_F$ the Faltings height over $\Q$. We give exact formulas linking them. With $u=(b-a)/c$ the radial position of the triple and $(\mu,f_2)$ the $2$-adic scaling and conductor exponents of a normalised Frey curve, we prove that $\sigma=q\,(\ln\rad(abc)/\ln N)\,[6-(12\mu\ln2-2\ln(1-u^2))/\ln c]$, so that $\sigma/q$ does not tend to a constant: it tends to $4+2\theta$ when $a=c^{\theta+o(1)}$; and that $\rho-q$ is the sum of three explicit terms: a size term $-2c_0/\ln N$ with $c_0=\ln(\Gamma(1/4)^2/(2\sqrt\pi))\approx\V{c0}$, a $2$-adic term, and an edge term built from complete elliptic integrals. By the log-convexity of $K$, the edge term is non-positive, so $\rho<q$ whenever $q<2$, and $\rho-q=O(q(1+q+\ln\ln c)/\ln c)$. We evaluate these identities on all $\V{n_hits}$ abc triples with $32<c\le16\,384$, cross-checked with PARI/GP. In this shell, $\V{pct_Q4}\,\%$ of the triples lie in the outer quartile $u\ge3/4$, against $\V{null_q4}\,\%$ of all coprime pairs; the mean of $\rho-q$ is $\V{gap_mean}$, and its split between the three terms depends on the normalisation of $h_F$, on a base point and on the shell, which we make explicit. A planned test finds no association between the Mordell--Weil rank ($\V{rk_n0}$ curves of rank $0$, $\V{rk_n1}$ of rank $1$) and the radial position after control of $\ln c$ and $f_2$ ($p=\V{rk_p}$).
+\end{abstract}
+\noindent\textbf{Keywords.} abc conjecture; Szpiro's conjecture; Frey--Hellegouarch curves; Faltings height; complete elliptic integrals; Mordell--Weil rank; reproducible computation.
+
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 11G05; Secondary 11D75, 11G50, 11Y50.
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+The abc conjecture of Masser and Oesterl\'e \cite{Masser1985,Oesterle1988} asserts that for every $\varepsilon>0$ only finitely many coprime triples $a+b=c$ satisfy $c>\rad(abc)^{1+\varepsilon}$. Through the curve $y^2=x(x-A)(x+B)$ attached to a triple by Hellegouarch and Frey \cite{Hellegouarch1975,Frey1986}, it is closely related to Szpiro's conjecture \cite{Szpiro1990}, which asserts $|\Dmin|\ll_\varepsilon N^{6+\varepsilon}$ for elliptic curves over $\Q$, and to bounds for the Faltings height \cite{Faltings1983} in terms of the conductor. For Frey curves these formulations are not all related by asymptotically negligible factors. The Szpiro ratio and the quality differ by the factor $\ln|\Dmin|/\ln c$, which tends to $2(1+\ln(ab)/\ln c)$, a number between $4$ and $6$ that depends on the triple (Proposition~\ref{prop:sigma}); only the height ratio $2h_F/\ln N$ and the quality differ by a quantity that tends to $0$ (Corollary~\ref{cor:gap-small}).
+
+\paragraph{Related numerical work and motivation.}
+Searches for abc triples of high quality have been carried out since the 1990s, notably by Nitaj \cite{Nitaj1993,Nitaj1996} and by the distributed project \emph{Reken mee met ABC} (ABC@Home) of Leiden University, whose list of all triples with $c<10^{18}$, believed to be complete, is maintained by de Smit \cite{deSmitABC}; Robert, Stewart and Tenenbaum compare these data with their refined form of the conjecture \cite{RobertStewartTenenbaum2014}. On the elliptic-curve side, Nitaj \cite{Nitaj1993} searched for good examples for the abc and Szpiro conjectures together, and de Weger \cite{deWeger1998} used the Frey--Hellegouarch curves of good abc triples to produce large Tate--Shafarevich groups.
+
+Our aim here is narrower and methodological: to record explicitly why the three invariants $q$, $\sigma$ and $\rho=2h_F/\ln N$ do not rank abc triples in the same order, and to separate finite-size and convention effects from what persists asymptotically. At bounded quality, $\rho-q$ tends to $0$ as $c\to\infty$, whereas $\sigma/q$ does not tend to a constant: it approaches $4+2\theta$ when $a=c^{\theta+o(1)}$, so the compression of edge triples relative to central ones under $\sigma$ persists at all scales. Conversely, in a finite shell, the difference between $\rho$ and $q$ is dominated by the additive normalisation constant of $h_F$ and by the $2$-adic jump of the conductor, not by the edge geometry.
+
+This article studies these relations exactly and evaluates them at finite size. Its object is narrow: the $\V{n_hits}$ abc triples (``hits'') with $32<c\le16\,384$, and for each of them the quality $q$, the Szpiro ratio $\sigma$ and the height ratio $\rho=2h_F/\ln N$ of its Frey--Hellegouarch curve. We make no conjecture about large $c$: the identities hold for every coprime triple, but the statistics only describe this finite shell.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item[C1.] The specialisation to normalised Frey--Hellegouarch curves of the classical formula for the periods of a curve with three real roots, which gives $h_F$ in closed form in terms of $K(a/c)$ and $K(b/c)$ (Proposition~\ref{prop:hF}), verified on all hits with PARI/GP.
+\item[C2.] Exact identities (Propositions~\ref{prop:sigma} and~\ref{prop:gap}): $\sigma/q$ is an explicit function of the radial position $u=(b-a)/c$, of $c$ and of the $2$-adic data; and $\rho-q$ is the sum of a size term, a $2$-adic term and an edge term. The edge term is non-positive (Lemma~\ref{lem:K}), hence $\rho<q$ whenever $q<2$ (Corollary~\ref{cor:negative}).
+\item[C3.] An evaluation of these identities on the $\V{n_hits}$ hits of the shell (Sections~\ref{sec:decoupling} and~\ref{sec:gap}), with the dependence of every share on the normalisation of $h_F$, on the base point of the edge term and on the shell made explicit (Remark~\ref{rem:conventions}), and a planned test on the Mordell--Weil ranks (Section~\ref{sec:ranks}).
+\end{itemize}
+All numbers in the text are generated from frozen data files by the scripts of the accompanying repository \url{\repourl}, \archivenote{} (Appendix~\ref{app:repro}).
+
+%=====================================================================
+\section{Data and exact definitions}\label{sec:data}
+
+\subsection{Hits and radial parameter}
+A \emph{hit} is a triple of positive integers $a<b$ with $\gcd(a,b)=1$, $a+b=c$ and $\rad(abc)<c$. Its \emph{quality} is $q=\ln c/\ln\rad(abc)>1$. We enumerate all hits with $32<c\le16\,384$ by a sieve for the radical; there are $\V{n_hits}$ of them, with $\V{n_distinct_c}$ distinct values of $c$ ($c=\V{c_max_mult}$ occurs $\V{c_max_mult_n}$ times). There are $\V{pari_n_all}$ hits with $c\le16\,384$; the two excluded ones are $1+8=9$ and $5+27=32$. Writing $m=c/2$ and $d=(b-a)/2$, we set
+\[
+u=\frac{d}{m}=\frac{b-a}{c}\in(0,1),\qquad ab=m^2-d^2=\frac{c^2}{4}(1-u^2),\qquad x=\frac{\ln(ab)}{\ln c}.
+\]
+The \emph{centre} of the shell is $u=0$ ($a=b$) and its \emph{edge} is $u\to1$ ($a\ll c$). Since $c-1\le ab\le c^2/4$, we have $\ln(c-1)/\ln c\le x\le 2-\ln4/\ln c$.
+
+\subsection{Normalised Frey--Hellegouarch curves}
+Exactly one of $a,b,-c$ is even. Let $B$ be the even one and let $A$ be an odd one with $A\equiv-1\pmod4$; if no odd member is $\equiv-1\pmod4$, replace the triple by its negative first. Put $C=-A-B$, so that $\{|A|,|B|,|C|\}=\{a,b,c\}$, and
+\[
+E=E_{A,B}:\ y^2=x(x-A)(x+B).
+\]
+When $v_2(abc)=1$, both odd members are $\equiv-1\pmod4$ and $A$ is not unique; for the $\V{n_f2_5}$ hits concerned, both choices give the same $N$, $|\Dmin|$ and $h_F$. This model has discriminant $16(ABC)^2=16(abc)^2$ and $c_4=16(A^2+AB+B^2)$; it is minimal with multiplicative reduction at every odd prime dividing $abc$, and has good reduction at the other odd primes \cite{Frey1986,Serre1987}.
+
+At $p=2$ we run Tate's algorithm \cite{Tate1975}, \cite[IV.9]{SilvermanATAEC}. It returns the number $\mu\in\{0,1\}$ of $2$-adic rescalings needed to reach a minimal model and the conductor exponent $f_2$. We write $\Dmin$ for the minimal discriminant and $N$ for the conductor.
+
+\begin{lemma}[$2$-adic data]\label{lem:2adic}
+For every coprime triple $a+b=c$, with $E=E_{A,B}$ normalised as above and $v=v_2(abc)=v_2(B)$:
+\begin{enumerate}
+\item $|\Dmin|=2^{4-12\mu}(abc)^2$ and $N=2^{f_2-1}\rad(abc)$;
+\item $(\mu,f_2)=(1,1)$ if $v\ge5$; $(1,0)$ if $v=4$; $(0,3)$ if $v\in\{2,3\}$; $(0,5)$ if $v=1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+At odd primes the model is minimal, with multiplicative reduction at the primes dividing $abc$ and good reduction elsewhere; item~1 then follows from item~2 and from the fact that a rescaling by $2$ divides the discriminant by $2^{12}$ \cite[VII.1]{SilvermanAEC}. For item~2, write $A=4k-1$ and $B=2^vm$ with $m$ odd; the model $(a_1,a_2,a_3,a_4,a_6)=(0,B-A,0,-AB,0)$ has $v_2(\Delta)=4+2v$ and $c_4=16(A^2+AB+B^2)$ with $v_2(c_4)=4$. We follow Tate's algorithm \cite{Tate1975} as in \cite[IV.9]{SilvermanATAEC} and use Ogg's formula $f_2=v_2(\Dmin)+1-n$, where $n$ is the number of irreducible components of the special fibre of the minimal regular model \cite{Ogg1967,Saito1988}.
+
+\emph{Case $v\ge4$.} The change of variables $x=4x'$, $y=8y'+4x'$ gives the integral model $(1,\,2^{v-2}m-k,\,0,\,-2^{v-4}Am,\,0)$, with $c_4'=c_4/16$ odd and $v_2(\Delta')=2v-8$. As $c_4'$ is odd, this model is minimal, so $\mu=1$; its reduction is good if $v=4$ and multiplicative if $v\ge5$ (for $v\ge5$ this is \cite[\S4.1]{Serre1987}).
+
+\emph{Case $v\le3$.} Then $v_2(\Delta)\le10<12$, so the model is minimal and $\mu=0$. Modulo $2$ the curve is $y^2=x^3+x^2$, with singular point $(0,0)$; $2\mid a_3,a_4,a_6$, $2\mid b_2=4a_2$ and $4\mid a_6=0$. We have $b_8=-a_4^2=-A^2B^2$. If $v=1$, $8\nmid b_8$: the type is $\mathrm{III}$, $n=2$, and $f_2=6+1-2=5$. If $v\in\{2,3\}$, $8\mid b_8$ and $b_6=0$; after $y\mapsto y+x$ the model is $(2,\,2^vm-4k,\,0,\,-2^vAm,\,0)$ and the cubic of the algorithm is $P(T)=T^3+(2^{v-1}m-2k)T^2-2^{v-2}Am\,T$ modulo $2$. For $v=2$, $P(T)\equiv T(T+1)^2$ has a double root; after $x\mapsto x+2$ the model satisfies $2\mid a_1,a_2$, $a_3=4$, $8\mid a_4$ and $16\mid a_6$, and the quadratic $Y^2+(a_3/4)Y-a_6/16\equiv Y^2+Y-a_6/16$ has distinct roots, so the type is $\mathrm{I}_1^*$, $n=6$, and $f_2=8+1-6=3$. For $v=3$, $P(T)\equiv T^3$, the quadratic $Y^2+(a_3/4)Y-a_6/16=Y^2$ has a double root at $0$, and $a_4=-8Am\equiv8\pmod{16}$, so the type is $\mathrm{III}^*$, $n=8$, and $f_2=10+1-8=3$.
+
+These steps were also checked by machine for $|k|<40$, $|m|<64$ and $v\le7$, and the lemma was checked with PARI/GP on all $\V{lemma_n}$ coprime triples with $c\le512$ (Section~\ref{sec:check}).
+\end{proof}
+In the shell, the counts for $f_2=0,1,3,5$ are $\V{n_f2_0},\V{n_f2_1},\V{n_f2_3},\V{n_f2_5}$. We call the $\V{n_semi}$ curves with $f_2\le1$ \emph{semistable at $2$} and the $\V{n_add}$ others \emph{additive at $2$}.
+
+\subsection{Faltings height}\label{sec:faltings}
+We use the Faltings height over $\Q$ in the normalisation of the LMFDB \cite{LMFDB}:
+\begin{equation}\label{eq:hF-def}
+h_F(E)=-\tfrac12\ln\operatorname{covol}(\Lambda_{\min}),
+\end{equation}
+where $\Lambda_{\min}\subset\mathbb{C}$ is the period lattice of the invariant differential of a global minimal model. With the modular discriminant $\Delta(\tau)=(2\pi)^{12}e^{2\pi i\tau}\prod_{n\ge1}(1-e^{2\pi in\tau})^{24}$, this equals $\frac1{12}\bigl(\ln|\Dmin|-\ln(|\Delta(\tau)|(\Img\tau)^6)\bigr)$, which is Faltings' original normalisation \cite{Faltings1983}. Deligne's normalisation \cite{Deligne1985} adds $\frac12\ln\pi$, and Silverman's \cite{Silverman1986} uses another constant in front of $\Delta(\tau)$; see \cite[Remark~2.1]{Lobrich2017}. The \emph{stable} Faltings height is $h_F^{\mathrm{st}}=h_F+\frac1{12}(\ln\operatorname{denom}(j)-\ln|\Dmin|)$ \cite{LMFDB}; it equals $h_F$ for semistable curves, that is, here, for the curves semistable at $2$ (Remark~\ref{rem:stable}).
+
+Let $K(m)=\int_0^{\pi/2}(1-m\sin^2\theta)^{-1/2}\,d\theta$ be the complete elliptic integral of the first kind with parameter $m=k^2$, and $\Kz=K(1/2)=\Gamma(1/4)^2/(4\sqrt\pi)\approx\V{K0}$.
+
+\begin{proposition}[Closed form of $h_F$]\label{prop:hF}
+For every coprime triple, with $E$ normalised as above and $\tau=i\,K(b/c)/K(a/c)$,
+\begin{equation}\label{eq:hF}
+h_F(E)=\frac12\ln\frac{c}{4K(a/c)K(b/c)}-\mu\ln2 .
+\end{equation}
+Moreover $\tau$ lies in the standard fundamental domain, $\Img\tau>1$, and $u\mapsto\Img\tau$ is strictly increasing.
+\end{proposition}
+\begin{proof}
+The cubic $x(x-A)(x+B)$ has the three real roots $0,A,-B$; ordered as $e_1>e_2>e_3$, they satisfy $e_1-e_3=c$ and $\{e_1-e_2,e_2-e_3\}=\{a,b\}$. Put $k^2=(e_2-e_3)/(e_1-e_3)$. The invariant differential of $E$ is $\omega=dx/(2y)$. Its period lattice is rectangular, with real period
+\[
+\omega_1=2\int_{e_1}^{\infty}\frac{dx}{2y}=\int_{e_1}^{\infty}\frac{dx}{\sqrt{(x-e_1)(x-e_2)(x-e_3)}}=\frac{2K(k^2)}{\sqrt{e_1-e_3}},
+\]
+and imaginary period $\omega_2=2iK(1-k^2)/\sqrt{e_1-e_3}$ (see \cite{ByrdFriedman1971} for the integral and \cite[\S7.4]{Cohen1993} for the periods). Hence its covolume is $4K(a/c)K(b/c)/c$. A change of variables with scaling factor $2^\mu$ to the minimal model multiplies the invariant differential, hence the lattice, by $2^{\mu}$ \cite[VII.1]{SilvermanAEC}, and the covolume by $2^{2\mu}$; \eqref{eq:hF-def} gives \eqref{eq:hF}. Since $a<b$, $a/c<1/2<b/c$ and $K$ is increasing, so $\Img\tau>1$; as $a/c=(1-u)/2$ and $b/c=(1+u)/2$, $\Img\tau$ is strictly increasing in $u$.
+\end{proof}
+
+\begin{lemma}\label{lem:K}
+The function $\ln K$ is strictly convex on $[0,1)$. Consequently $m\mapsto K(m)K(1-m)$ has its unique minimum $\Kz^2$ at $m=1/2$, and $u\mapsto K\bigl(\tfrac{1-u}2\bigr)K\bigl(\tfrac{1+u}2\bigr)$ is strictly increasing on $[0,1)$.
+\end{lemma}
+\begin{proof}
+For fixed $\theta\in(0,\pi/2)$, the logarithm $-\frac12\ln(1-m\sin^2\theta)$ of $(1-m\sin^2\theta)^{-1/2}$ has second derivative $\frac12\sin^4\theta/(1-m\sin^2\theta)^2>0$. By H\"older's inequality, an integral of log-convex functions is log-convex, and equality in H\"older's inequality would force the ratio of the integrands at two values of $m$ to be independent of $\theta$, which it is not; so $\ln K$ is strictly convex. Then $g(m)=\ln K(m)+\ln K(1-m)$ is strictly convex on $(0,1)$ and symmetric about $1/2$, hence has its unique minimum at $1/2$ and is strictly increasing in $|m-1/2|$. With $m=(1-u)/2$ we have $|m-1/2|=u/2$.
+\end{proof}
+
+\subsection{Independent check}\label{sec:check}
+The data file was produced by a self-contained Python script (exact integer arithmetic for the enumeration and for Tate's algorithm; double precision for $K$). An independent script, using PARI/GP~\V{pari_version} \cite{PARI}, recomputes the list of hits, the conductor and minimal discriminant of each curve (\texttt{ellglobalred}), and $h_F$ from \eqref{eq:hF-def} with the periods of the global minimal model. The two lists of hits coincide; $N$ and $|\Dmin|$ agree for all $\V{n_hits}$ curves; and \eqref{eq:hF} agrees with the PARI/GP value to within $\V{pari_dh}$. The modular formula of Section~\ref{sec:faltings} agrees with \eqref{eq:hF} to within $10^{-10}$ on every curve.
+
+\subsection{The three ratios}
+For each hit we consider
+\[
+q=\frac{\ln c}{\ln\rad(abc)},\qquad \sigma=\frac{\ln|\Dmin|}{\ln N},\qquad \rho=\frac{2h_F(E)}{\ln N},
+\]
+and the \emph{Faltings--Szpiro gap} $G=\rho-q$.
+
+%=====================================================================
+\section{Radial decoupling of \texorpdfstring{$q$}{q} and \texorpdfstring{$\sigma$}{sigma}}\label{sec:decoupling}
+
+\begin{proposition}[Exact Szpiro--quality relation]\label{prop:sigma}
+For every coprime triple,
+\begin{equation}\label{eq:sigma}
+\sigma=q\cdot\frac{\ln\rad(abc)}{\ln N}\cdot\Bigl[\,6-\frac{12\mu\ln2-2\ln(1-u^2)}{\ln c}\,\Bigr].
+\end{equation}
+In particular, if $E$ has multiplicative reduction at $2$ ($f_2=\mu=1$, i.e.\ $v_2(abc)\ge5$), then
+\[
+\frac{\sigma}{q}=2(1+x)-\frac{8\ln2}{\ln c}=6-\frac{12\ln2-2\ln(1-u^2)}{\ln c}.
+\]
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:2adic}, $\ln|\Dmin|=2\ln(abc)+(4-12\mu)\ln2$, and $\ln(abc)=\ln c+\ln(ab)=3\ln c-\ln4+\ln(1-u^2)$. Hence $\ln|\Dmin|=\ln c\,[6-(12\mu\ln2-2\ln(1-u^2))/\ln c]$. Dividing by $\ln N$ and writing $\ln c=q\ln\rad(abc)$ gives \eqref{eq:sigma}. If $f_2=1$, $N=\rad(abc)$.
+\end{proof}
+
+The factor in brackets is at most $6$ and decreases towards the edge: at the centre it is close to $6$, while for $a=1$ we have $1-u^2=4(c-1)/c^2$ and it is close to $4$. Both limits persist as $c\to\infty$, so the difference between $\sigma$ and $q$ does not disappear for large $c$. The factor $\ln\rad(abc)/\ln N=1-(f_2-1)\ln2/\ln N$ is larger than $1$ for $f_2=0$ and smaller than $1$ for $f_2\in\{3,5\}$. Figure~\ref{fig:decoupling}(a) shows the four classes; on the curves semistable at $2$ the Pearson correlation between $x$ and $\sigma/q$ is $\V{r_sq_semi}$ ($\V{r_sq_all}$ on all hits), and it is smaller than $1$ only because \eqref{eq:sigma} also depends on $c$ and on $(\mu,f_2)$.
+
+\begin{remark}[Limit of $\sigma/q$]\label{rem:sigma-limit}
+Along any sequence of coprime triples with $c\to\infty$ and $a=c^{\theta+o(1)}$, $\theta\in[0,1]$, we have $2\ln(1-u^2)/\ln c=2\ln(4ab/c^2)/\ln c\to2\theta-2$, and $\ln N\to\infty$ because only finitely many coprime triples have a given radical (finiteness of $S$-unit equations); so \eqref{eq:sigma} gives $\sigma/q\to4+2\theta$. The ratio $\sigma/q$ is therefore close to $4$ for edge triples and to $6$ for central ones, for all $c$.
+\end{remark}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_decoupling.pdf}
+\caption{(a) $\sigma/q$ against $x=\ln(ab)/\ln c$ by conductor exponent at $2$; the dashed line is $2(1+x)$, the limit of \eqref{eq:sigma} as $c\to\infty$ for $f_2=1$. (b) Szpiro ratio against quality, coloured by the radial position $u$. The dotted line $\sigma=6$ is the exponent of Szpiro's conjecture; the $\V{n_sigma_gt6}$ hits above it do not contradict this asymptotic statement.}
+\label{fig:decoupling}
+\end{figure}
+
+\paragraph{Radial profile.} Hits of large quality need a small, smooth $a$, hence $u$ close to $1$. In the shell, $\V{nQ4}$ hits ($\V{pct_Q4}\,\%$) lie in the outer quartile $u\ge3/4$, against $\V{nQ1}$, $\V{nQ2}$ and $\V{nQ3}$ in the three others. Among all $\V{n_pairs}$ coprime pairs $a<b$ with $32<c\le16\,384$, the outer quartile contains $\V{null_q4}\,\%$; a one-sided binomial test against this proportion gives $p=\V{binom_p}$. The hits are not independent draws (they share values of $c$, and the shell is fixed), so this $p$-value only indicates the size of the concentration. By Proposition~\ref{prop:hF}, $u$ is a monotone reparametrisation of the shape $\Img\tau$ of the period lattice; $\V{pct_imtau}\,\%$ of the hits have $\Img\tau>1.5$.
+
+Table~\ref{tab:quartiles} gives means, medians and interquartile ranges per quartile. The quality is not monotone in the quartile, and its median is only slightly larger in the outer quartile than elsewhere ($\V{med_q_Q4}$ against $\V{med_q_rest}$; Mann--Whitney $p=\V{mw_q_p}$). The Szpiro ratio is clearly smaller there (Mann--Whitney $p=\V{mw_s_p}$), as \eqref{eq:sigma} predicts. Over all hits the Pearson correlation between $q$ and $\sigma$ is $\V{r_sigma_q}$; with a linear control of $\ln c$, that is, the correlation of the residuals of least-squares fits on $\ln c$, it is $\V{r_sigma_q_pc}$.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\input{gen/tab_quartiles.tex}
+\caption{Means, medians and interquartile ranges over the radial quartiles of $u=(b-a)/c$; $\rho=2h_F/\ln N$.}
+\label{tab:quartiles}
+\end{table}
+
+\paragraph{Inversion of the podiums.} The hit of largest quality, $\V{topq_abc}$ ($q=\V{topq_q}$, $u=0.9995$), has $\sigma=\V{topq_sigma}$, which ranks $\V{topq_rank_sigma}$ among the $\V{n_hits}$ hits; the curve of largest Szpiro ratio, attached to $\V{tops_abc}$ ($\sigma=\V{tops_sigma}$), has $u=\V{tops_u}$ and quality rank $\V{tops_rank_q}$ (Table~\ref{tab:podium}). This inversion is a direct consequence of \eqref{eq:sigma}, that is, of $|\Dmin|\approx(abc)^2$: at equal quality, a triple near the edge has a smaller product $ab$.
+
+\begin{table}[ht]
+\centering\small
+\input{gen/tab_podium.tex}
+\caption{The five hits of largest quality and the five of largest Szpiro ratio. Ranks are among the $\V{n_hits}$ hits of the shell.}
+\label{tab:podium}
+\end{table}
+
+%=====================================================================
+\section{Exact anatomy of the Faltings--Szpiro gap}\label{sec:gap}
+
+Let $c_0=\frac12\ln(4\Kz^2)=\ln(2\Kz)=\ln\bigl(\Gamma(1/4)^2/(2\sqrt\pi)\bigr)\approx\V{c0}$. Thus $e^{2c_0}=4\Kz^2$ is the value of the factor $4K(a/c)K(b/c)$ of \eqref{eq:hF} at the centre $a=b$, where the period lattice is square ($\tau=i$).
+
+\begin{proposition}[Three-term identity]\label{prop:gap}
+For every coprime triple, $G=\rho-q=\Dc+\Dtwo+\Dedge$, where
+\[
+\Dc=-\frac{2c_0}{\ln N},\qquad
+\Dtwo=-\frac{\bigl(2\mu+q(f_2-1)\bigr)\ln2}{\ln N},\qquad
+\Dedge=-\frac{1}{\ln N}\ln\frac{K(a/c)\,K(b/c)}{\Kz^2}.
+\]
+\end{proposition}
+\begin{proof}
+By \eqref{eq:hF},
+\[
+2h_F=\ln c-\ln4-\ln\bigl(K(a/c)K(b/c)\bigr)-2\mu\ln2=\ln c-2c_0-\ln\frac{K(a/c)K(b/c)}{\Kz^2}-2\mu\ln2.
+\]
+By Lemma~\ref{lem:2adic}, $\ln N=\ln\rad(abc)+(f_2-1)\ln2$, hence
+\[
+\frac{\ln c}{\ln N}-q=\ln c\,\frac{\ln\rad(abc)-\ln N}{\ln N\,\ln\rad(abc)}=-\frac{q(f_2-1)\ln2}{\ln N}.
+\]
+Dividing $2h_F$ by $\ln N$ and subtracting $q$ gives the identity.
+\end{proof}
+
+The identity is a rewriting of \eqref{eq:hF}: it describes the gap, it does not explain it. The data file stores the four quantities rounded to $10^{-10}$, and they satisfy it to within $\V{max_res_gap_csv}$. By Lemma~\ref{lem:K}, $\Dedge\le0$, with equality only at the centre, and $|\Dedge|\ln N$ grows towards the edge. As $u\to1$, $K(a/c)\to\pi/2$ and $K(b/c)=\frac12\ln(16c/a)+o(1)$ \cite{ByrdFriedman1971}, so $\Dedge\approx-\ln\bigl(\frac{\pi}{4\Kz^2}\ln\frac{16c}{a}\bigr)/\ln N$: the edge penalty is doubly logarithmic, whereas in \eqref{eq:sigma} it is the single logarithm $2\ln(1-u^2)$.
+
+\begin{corollary}\label{cor:negative}
+If $q<2$, then $G<0$, in the LMFDB normalisation and in Deligne's.
+\end{corollary}
+\begin{proof}
+$\Dc<0$ since $c_0>0$ (and $c_0-\frac12\ln\pi>0$ for Deligne's normalisation, Remark~\ref{rem:conventions}); $\Dedge\le0$ by Lemma~\ref{lem:K}; and $2\mu+q(f_2-1)>0$ in each case of Lemma~\ref{lem:2adic}, the only non-trivial one being $(\mu,f_2)=(1,0)$, where it reads $q<2$.
+\end{proof}
+All hits of the shell have $q\le\V{q_max}$. The largest value of $G$ is $\V{gap_max}$ (LMFDB) and $\V{gap_del_max}$ (Deligne).
+
+\begin{corollary}\label{cor:gap-small}
+For every coprime triple, $|\rho-q|=O\bigl(q(1+q+\ln\ln c)/\ln c\bigr)$. In particular $\rho-q\to0$ along any sequence of triples with $c\to\infty$ and bounded quality.
+\end{corollary}
+\begin{proof}
+$|\Dc|$ and $|\Dtwo|$ are $O((1+q)/\ln N)$ since $\mu\le1$ and $f_2\le5$. For $\Dedge$, $\pi/2\le K(a/c)\le\Kz$ and $\Kz\le K(b/c)\le K(1-1/c)=O(\ln c)$. Finally $\ln N\ge\ln\rad(abc)-\ln2=\ln c/q-\ln2$.
+\end{proof}
+
+\begin{remark}[Large $c$ and normalisation]\label{rem:large-c}
+The ratio $|\Dedge|/|\Dc|=\ln\bigl(K(a/c)K(b/c)/\Kz^2\bigr)/(2c_0)$ does not involve $N$. By Lemma~\ref{lem:K}, the edge term exceeds the size term exactly when $c/a$ exceeds a threshold that depends only on the normalisation of $h_F$: $K(a/c)K(b/c)>\Kz^2e^{2c_0(\kappa)}$, with $c_0(\kappa)$ as in Remark~\ref{rem:conventions}. Numerically, the threshold is $c/a\approx\V{cross_lmfdb}$ in the LMFDB normalisation and $c/a\approx\V{cross_del}$ in Deligne's (asymptotically $\frac1{16}\exp(16\Kz^4/\pi)$ and $\frac1{16}\exp(16\Kz^4/\pi^2)$, from $K(b/c)=\frac12\ln(16c/a)+o(1)$). The difference of seventeen orders of magnitude comes from the convention, not from the triples. No hit of the shell reaches either threshold. Table~\ref{tab:beyond} evaluates the identities on a few triples beyond the shell (the three of largest known quality found by Reyssat, de Weger and Nitaj, and three edge triples); the closed form \eqref{eq:hF} agrees with PARI/GP to within $\V{bs_err}$ on these curves. In the LMFDB normalisation the two terms are nearly equal for $1+2^{81}=2^{81}+1$ and the edge term is larger for $1+(3^{64}-1)=3^{64}$, as the threshold predicts.
+\end{remark}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\input{gen/tab_beyond.tex}
+\caption{The identities on six triples with $c>16\,384$ (LMFDB normalisation). These triples are illustrations, not a sample.}
+\label{tab:beyond}
+\end{table}
+
+\begin{remark}[Conventions behind the shares]\label{rem:conventions}
+The shares of the three terms depend on three choices.
+(i) \emph{Normalisation.} If $h_F$ is replaced by $h_F+\kappa$ (for instance $\kappa=\frac12\ln\pi$ for Deligne's normalisation), Proposition~\ref{prop:gap} holds with $c_0$ replaced by $c_0(\kappa)=\ln(2\Kz)-\kappa$, while $\Dtwo$ and $\Dedge$ do not change; $h_F+c_0(\kappa)$ does not depend on $\kappa$. With Deligne's normalisation, $c_0(\kappa)=\V{c0_del}$, the mean gap becomes $\V{gap_mean_del}$ and the three shares become $\V{share_c0_del}$, $\V{share_2ad_del}$ and $\V{share_bord_del}\,\%$.
+(ii) \emph{Base point.} For any $m_0\in(0,1/2]$, the identity still holds with $\Kz^2$ replaced by $K(m_0)K(1-m_0)$ in both $c_0$ and $\Dedge$. The centre $m_0=1/2$ is the only base point for which $\Dedge\le0$ for every triple (Lemma~\ref{lem:K}).
+(iii) \emph{Shell.} The variance shares change with the range of $c$ (Table~\ref{tab:decomp}).
+The percentages below are relative to the LMFDB normalisation, the base point $m_0=1/2$ and the shell $32<c\le16\,384$.
+\end{remark}
+
+\begin{remark}[Stable height]\label{rem:stable}
+For the $\V{n_add}$ curves additive at $2$, the stable height is smaller than $h_F$: $2(h_F^{\mathrm{st}}-h_F)$ takes the values $\V{st_shift_vals}$. Replacing $h_F$ by $h_F^{\mathrm{st}}$ changes the mean of $G$ on these curves from $\V{gap_add_mean}$ to $\V{gap_add_st_mean}$, and on all hits from $\V{gap_mean}$ to $\V{gap_st_mean}$; $G$ stays negative for every hit (largest value $\V{gap_st_max}$).
+\end{remark}
+
+\paragraph{Evaluation on the shell.} In the conventions of Remark~\ref{rem:conventions}, the mean of $G$ is $\V{gap_mean}$. Table~\ref{tab:decomp} and Figure~\ref{fig:gap} split it by conductor exponent, radial quartile and size. On all hits the size term accounts for $\V{share_c0}\,\%$ of the mean gap, the $2$-adic term for $\V{share_2ad}\,\%$ and the edge term for $\V{share_bord}\,\%$. The covariance shares of the variance of $G$ are $\V{vshare_c0}$, $\V{vshare_2ad}$ and $\V{vshare_bord}\,\%$; the share of the size term falls and that of the edge term rises when small values of $c$ are removed. The $2$-adic term reaches $\V{share_2ad_f5}\,\%$ of the mean gap for $f_2=5$; the edge term is at most $\V{share_bord_Q13_max}\,\%$ in the three inner quartiles and reaches $\V{share_bord_Q4}\,\%$ in the outer one.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\input{gen/tab_decomp.tex}
+\caption{Decomposition of the mean gap $G=\rho-q$ (LMFDB normalisation, base point $m_0=1/2$). Shares of the variance are $\operatorname{cov}(\Delta,G)/\operatorname{var}(G)$ and sum to $100\,\%$.}
+\label{tab:decomp}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_gap.pdf}
+\caption{Mean of $q-\rho=-G=-(\Dc+\Dtwo+\Dedge)$ by conductor exponent at $2$ (a) and by radial quartile (b).}
+\label{fig:gap}
+\end{figure}
+
+\paragraph{Correlation with the quality.} Over all hits, the Pearson correlation between $\rho$ and $q$ is $\V{r_hq}$. The common factor $1/\ln N$ masks the dependence: the correlation between $G$ and $1/\ln N$ is $\V{r_G_invlnN}$, and the one between $2h_F$ and $\ln c$ is $\V{r_2hF_lnc}$. With a linear control of $\ln c$ (as in Section~\ref{sec:decoupling}) the correlation between $\rho$ and $q$ is $\V{r_hq_pc}$; it is $\V{r_hq_4096}$ on the $\V{n_4096}$ hits with $c>4096$, and $\V{r_hq_recal}$ for the normalisation-free quantity $2(h_F+c_0)/\ln N$ ($\V{r_hq_recal_pc}$ with control of $\ln c$). With Deligne's normalisation the raw correlation is $\V{r_hq_del}$. Raw correlations of $\rho$ therefore depend on the normalisation and on the range of $c$, and we do not interpret them without these controls.
+
+%=====================================================================
+\section{Mordell--Weil ranks}\label{sec:ranks}
+
+\paragraph{Ranks.} For each of the $\V{n_hits}$ curves we computed the rank of $E(\Q)$ with PARI/GP from the global minimal model. The ranks are frozen in \texttt{data/ranks\_169\_pari.csv} (SHA-256 {\small\texttt{\rankssha}}). For $\V{rk_descent}$ curves the lower and upper bounds of the $2$-descent (\texttt{ellrank}) coincide. For the remaining curve, attached to $\V{rk_other_abc}$ (conductor $\V{rk_other_N}$), the bounds are $0$ and $2$; its analytic rank is $0$, with $L(E,1)\approx\V{rk_other_L}$ (\texttt{ellanalyticrank}), so its rank is $0$ by the theorems of Gross--Zagier and Kolyvagin, granted the numerical value of $L(E,1)$. There are $\V{rk_n0}$ curves of rank $0$ and $\V{rk_n1}$ of rank $1$; the parity of the rank agrees with the global root number for all $\V{rk_parity_ok}$ curves. Two independent computations, with an earlier version of PARI/GP (\texttt{ellrank}, 2.15.4) and with \texttt{mwrank}, give the same rank for all $\V{n_hits}$ curves; for $\V{rk_other_abc}$ they also find only the bounds $0$ and $2$ by descent, and analytic rank $0$. Table~\ref{tab:ranks} gives the counts by quartile and by $f_2$.
+
+\paragraph{Test.} The test was fixed in the first draft of this article (v0.1, December 2026). It was not registered with a time-stamped deposit, so it should be read as a planned analysis, not a pre-registered one. Since the rank is $0$ or $1$, we fit a logistic regression of the indicator of rank~$1$ on $\ln c$ and on indicators of the four classes of $f_2$, with and without the radial position $u$, and test the coefficient of $u$ by a likelihood-ratio test (one degree of freedom, two-sided, level $0.05$). This is the only confirmatory test of the section.
+
+\paragraph{Result.} The likelihood-ratio statistic is $\V{rk_LR}$ ($p=\V{rk_p}$; coefficient of $u$: $\V{rk_beta}\pm\V{rk_se}$). We find no association between the rank and the radial position after control of $\ln c$ and $f_2$. As a sensitivity analysis, not as a second test, replacing $u$ by $\ln\Img\tau$ (a monotone but non-linear function of $u$, so not an equivalent model) gives $p=\V{rk_p_imtau}$. Table~\ref{tab:ranks} suggests a higher proportion of rank~$1$ for $f_2\in\{3,5\}$; this was not part of the planned test, and we do not test it here.
+
+\begin{table}[ht]
+\centering\small
+\input{gen/tab_ranks.tex}
+\caption{Mordell--Weil ranks of the $\V{n_hits}$ curves, by radial quartile and by conductor exponent at $2$ (PARI/GP).}
+\label{tab:ranks}
+\end{table}
+
+%=====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+For Frey--Hellegouarch curves of abc triples, the quality, the Szpiro ratio and the height ratio are tied by exact formulas, and their differences in a finite shell can be described by three explicit effects. First, a size term: the constant $c_0$, divided by $\ln N$, is the largest of the three terms of the gap $\rho-q$ in the shell, and its size depends on the normalisation of $h_F$. Second, a discrete $2$-adic effect, governed by $v_2(abc)$ through $(\mu,f_2)$, which is the largest term for $f_2=5$. Third, an edge effect: the hits concentrate near $u=1$, where the Szpiro ratio loses a single logarithm, $2\ln(1-u^2)/\ln c$, and the height ratio only a double logarithm. The three terms of $\rho-q$ vanish as $c\to\infty$ at bounded quality, but the difference between $\sigma/q$ at the centre and at the edge does not. Which triples look extreme therefore depends on the ratio used to rank them. In this shell, the Mordell--Weil rank shows no association with the radial position.
+
+\paragraph{Acknowledgements.} The computations rely on the open-source software PARI/GP \cite{PARI}, mwrank (for the cross-check of the ranks), NumPy, SciPy, mpmath and Matplotlib, and on the conventions of the LMFDB \cite{LMFDB}. The author thanks the readers of preliminary versions for their comments.
+
+\appendix
+\section{Reproduction}\label{app:repro}
+The repository \url{\repourl} is \archivenote. All computations use Python~3 with NumPy, SciPy and Matplotlib; the cross-check and the ranks use PARI/GP through cypari2. From the root of the repository:
+\begin{flushleft}\small\ttfamily
+python3 -B scripts/reproduce\_data.py\\
+python3 -B scripts/verify\_pari.py\\
+python3 -B scripts/ranks\_pari.py\\
+python3 -B scripts/beyond\_shell.py\\
+python3 -B paper/scripts/make\_numbers.py\\
+python3 -B paper/scripts/make\_figures.py\\
+cd paper \&\& latexmk -pdf main.tex
+\end{flushleft}
+The first command regenerates the two data files of the hits and checks the SHA-256 of \texttt{hits\_169\_frey.csv} against\\ {\small\texttt{\hitssha}}. The third writes \texttt{data/ranks\_169\_pari.csv} and the fourth \texttt{data/beyond\_shell.csv}. The fifth writes \texttt{paper/gen/numbers.tex}, in which every number of the text is defined, together with the SHA-256 of the data files.
+
+\section{The \texorpdfstring{$\V{n_hits}$}{169} hits}\label{app:hits}
+{\scriptsize\setlength{\tabcolsep}{4pt}
+\input{gen/tab_hits.tex}}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

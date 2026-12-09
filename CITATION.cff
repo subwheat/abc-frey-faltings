@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite this repository and its accompanying manuscript when using the code or data."
+title: "Finite-Shell Geometry of abc Triples and Frey-Hellegouarch Elliptic Curves: Edge Decoupling, 2-Adic Jumps, and an Exact Decomposition of the Faltings-Szpiro Gap"
+type: software
+version: 1.0.0
+date-released: "2026-12-09"
+repository-code: "https://github.com/subwheat/abc-frey-faltings"
+authors:
+  - family-names: "Tournier"
+    given-names: "Julien"
+    affiliation: "Independent Researcher, France"
+    email: "julien@ecomail.fr"
+    orcid: "https://orcid.org/0009-0004-6298-7303"
+keywords:
+  - abc conjecture
+  - Szpiro conjecture
+  - Frey-Hellegouarch curves
+  - Faltings height
+  - reproducible computation
+license: MIT
